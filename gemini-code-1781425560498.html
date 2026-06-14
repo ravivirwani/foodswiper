@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aaj Khane mein kya khana hai?</title>
+    
+    <meta name="theme-color" content="#ffffff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    
+    <!-- Premium Inter Font Framework -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            bg: '#FFFFFF', 
+                            text: '#111111', 
+                            accent: '#F97316', 
+                            muted: '#666666',
+                            ytRed: '#FF0000'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { 
+            overscroll-behavior-y: contain; 
+            font-family: 'Inter', sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* Premium Tinder-proportioned dimensions designed for fast touch interaction */
+        .card-workspace {
+            position: relative;
+            width: 100%;
+            max-w: 350px;
+            height: 280px;
+            margin: 0 auto;
+        }
+
+        .swipe-card {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: #FFFFFF;
+            border-radius: 24px;
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid #F3F4F6;
+            box-shadow: 0 12px 30px -4px rgba(0, 0, 0, 0.06);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+            transform-origin: center bottom;
+            z-index: 20;
+        }
+        
+        .swipe-left { transform: translate(-150%, 20px) rotate(-20deg) !important; opacity: 0; }
+        .swipe-right { transform: translate(150%, 20px) rotate(20deg) !important; opacity: 0; }
+        
+        .premium-btn {
+            background: linear-gradient(135deg, #FB923C 0%, #F97316 100%);
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-gray-50/50 text-brand-text h-screen flex flex-col overflow-hidden select-none tracking-wide">
+
+    <!-- PLATFORM HEADER -->
+    <header class="px-5 py-2.5 border-b border-gray-100 flex justify-between items-center bg-white shrink-0 z-50">
+        <h1 class="text-base sm:text-lg font-black uppercase tracking-wider text-brand-accent leading-none">
+            Aaj Khane mein kya khana hai?
+        </h1>
+        <button id="shareBtn" class="text-brand-muted hover:text-brand-accent p-1 rounded-full border border-gray-100 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3.5 h-3.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z" />
+            </svg>
+        </button>
+    </header>
+
+    <!-- ROW 1: PRIMARY MEAL TIMELINE FILTER SHEET (ANCHORED AT THE TOP) -->
+    <div class="w-full bg-white px-4 py-2 border-b border-gray-50 shrink-0 z-40">
+        <div class="filter-group flex justify-center gap-2 max-w-sm mx-auto" data-filter="meal_type">
+            <button class="filter-pill flex-1 text-center py-2 rounded-xl text-xs font-bold border transition-all" data-value="Breakfast">Breakfast</button>
+            <button class="filter-pill flex-1 text-center py-2 rounded-xl text-xs font-bold border transition-all" data-value="Lunch">Lunch</button>
+            <button class="filter-pill flex-1 text-center py-2 rounded-xl text-xs font-bold border transition-all" data-value="Dinner">Dinner</button>
+        </div>
+    </div>
+
+    <!-- MAIN INTERACTIVE APP CORE VIEWPORT -->
+    <main class="flex-grow flex flex-col justify-between p-3 overflow-hidden relative max-w-sm mx-auto w-full">
+        
+        <!-- ENHANCED CANVAS SWIPE AREA -->
+        <div class="w-full flex-grow flex items-center justify-center py-1">
+            <div class="card-workspace">
+                <div id="cardContainer" class="w-full h-full relative flex items-center justify-center">
+                    <!-- Cards drop dynamically here -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- SYSTEM ACTION INTERFACE CONSOLE -->
+        <div class="w-full flex justify-between items-center px-12 my-2 shrink-0 z-30">
+            <!-- Left Console Axis: Love It System -->
+            <div class="flex flex-col items-center gap-1 w-20">
+                <button id="likeBtn" class="w-13 h-12 rounded-full flex items-center justify-center text-lg premium-btn text-white shadow-sm active:scale-90 transition-all">
+                    💚
+                </button>
+                <span class="text-[9px] font-black uppercase text-brand-accent tracking-widest">Love It</span>
+            </div>
+
+            <!-- Right Console Axis: Next Option Systems -->
+            <div class="flex flex-col items-center gap-1 w-20">
+                <div class="flex items-center justify-center relative w-12 h-12">
+                    <button id="nopeBtn" class="w-12 h-12 rounded-full border border-gray-200 flex items-center justify-center text-base bg-white shadow-xs active:scale-90 transition-all absolute z-10">
+                        ❌
+                    </button>
+                    <button id="nextArrowBtn" class="w-6 h-6 rounded-full border border-gray-100 flex items-center justify-center bg-white shadow-xs text-brand-accent font-bold text-[10px] active:scale-90 transition-all absolute -right-3.5 z-20">
+                        ➡️
+                    </button>
+                </div>
+                <span class="text-[9px] font-black uppercase text-brand-muted tracking-widest pl-3">Next Option</span>
+            </div>
+        </div>
+
+        <!-- ROW 2: REGIONAL CUISINE SELECTORS DASHBOARD (ANCHORED AT THE BOTTOM) -->
+        <div class="w-full bg-white rounded-2xl p-2.5 border border-gray-100 shadow-xs shrink-0 z-40 mb-2">
+            <div class="filter-group" data-filter="cuisine">
+                <div class="flex overflow-x-auto gap-1.5 no-scrollbar py-0.5">
+                    <button class="filter-pill" data-value="South Indian">South Indian</button>
+                    <button class="filter-pill" data-value="North Indian">North Indian</button>
+                    <button class="filter-pill" data-value="Sindhi">Sindhi</button>
+                    <button class="filter-pill" data-value="Punjabi">Punjabi</button>
+                    <button class="filter-pill" data-value="Gujarati">Gujarati</button>
+                    <button class="filter-pill" data-value="Maharashtrian">Maharashtrian</button>
+                    <button class="filter-pill" data-value="Bengali">Bengali</button>
+                    <button class="filter-pill" data-value="Rajasthani">Rajasthani</button>
+                    <button class="filter-pill" data-value="Kashmiri">Kashmiri</button>
+                    <button class="filter-pill" data-value="Goan">Goan</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- POPUP MODAL COMPONENT -->
+    <div id="matchModal" class="fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-6 backdrop-blur-xs hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative">
+            <button id="closeModal" class="absolute top-5 right-5 text-brand-muted font-bold text-lg hover:text-brand-text">✕</button>
+            <p class="text-brand-accent text-[11px] uppercase tracking-widest font-bold mb-1">Perfect Choice!</p>
+            <h2 id="matchedDishName" class="font-bold text-2xl tracking-tight text-brand-text mb-5 border-b border-gray-100 pb-3">Dish Name</h2>
+            
+            <p class="text-brand-muted text-xs font-semibold tracking-wide mb-3">Launch recipe search query directly inside YouTube:</p>
+            <div id="chefLinks" class="space-y-2.5 max-h-[35vh] overflow-y-auto pr-0.5"></div>
+        </div>
+    </div>
+
+    <!-- CODE SCRIPT INFRASTRUCTURE ENGINE -->
+    <script>
+        // FULL EXTRACTED 227 DISHES CATALOG DATA RECORD PAYLOAD FROM YOUR DOCUMENT FILE
+        const recipeDatabase = [
+            {"id": "r1", "dish_name": "Idli", "cuisine": "South Indian", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r2", "dish_name": "Rava Idli", "cuisine": "South Indian", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r3", "dish_name": "Kanchipuram Idli", "cuisine": "South Indian", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r4", "dish_name": "Masala Dosa", "cuisine": "South Indian", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r5", "dish_name": "Plain Dosa", "cuisine": "South Indian", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r6", "dish_name": "Set Dosa", "cuisine": "South Indian", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r7", "dish_name": "Onion Uttapam", "cuisine": "South Indian", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r8", "dish_name": "Rava Dosa", "cuisine": "South Indian", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r9", "dish_name": "Tomato Uttapam", "cuisine": "South Indian", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r10", "dish_name": "Medu Vada", "cuisine": "South Indian", "meal_type": ["Breakfast"]},
+            {"id": "r11", "dish_name": "Appam", "cuisine": "South Indian", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r12", "dish_name": "Idiyappam", "cuisine": "South Indian", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r13", "dish_name": "Puttu", "cuisine": "South Indian", "meal_type": ["Breakfast"]},
+            {"id": "r14", "dish_name": "Ven Pongal", "cuisine": "South Indian", "meal_type": ["Breakfast"]},
+            {"id": "r15", "dish_name": "Rava Upma", "cuisine": "South Indian", "meal_type": ["Breakfast"]},
+            {"id": "r16", "dish_name": "Semiya Upma", "cuisine": "South Indian", "meal_type": ["Breakfast"]},
+            {"id": "r17", "dish_name": "Aval Upma (Poha)", "cuisine": "South Indian", "meal_type": ["Breakfast"]},
+            {"id": "r18", "dish_name": "Bisibelebath", "cuisine": "South Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r19", "dish_name": "Sambar Rice", "cuisine": "South Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r20", "dish_name": "Curd Rice", "cuisine": "South Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r21", "dish_name": "Lemon Rice", "cuisine": "South Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r22", "dish_name": "Tamarind Rice (Puliyogare)", "cuisine": "South Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r23", "dish_name": "Coconut Rice", "cuisine": "South Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r24", "dish_name": "Tomato Rice", "cuisine": "South Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r25", "dish_name": "Malabar Avial", "cuisine": "South Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r26", "dish_name": "Kootu Curry", "cuisine": "South Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r27", "dish_name": "Poriyal (Beans/Carrot)", "cuisine": "South Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r28", "dish_name": "Thoran (Cabbage)", "cuisine": "South Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r29", "dish_name": "Veg Korma", "cuisine": "South Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r30", "dish_name": "Adai Dosa", "cuisine": "South Indian", "meal_type": ["Breakfast", "Dinner"]},
+            {"id": "r31", "dish_name": "Pesarattu", "cuisine": "South Indian", "meal_type": ["Breakfast"]},
+            {"id": "r32", "dish_name": "Kozhukattai", "cuisine": "South Indian", "meal_type": ["Breakfast"]},
+            {"id": "r33", "dish_name": "Neer Dosa", "cuisine": "South Indian", "meal_type": ["Breakfast", "Dinner"]},
+            {"id": "r34", "dish_name": "Mangalore Buns", "cuisine": "South Indian", "meal_type": ["Breakfast"]},
+            {"id": "r35", "dish_name": "Ragi Mudde", "cuisine": "South Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r36", "dish_name": "Paneer Butter Masala", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r37", "dish_name": "Kadai Paneer", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r38", "dish_name": "Palak Paneer", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r39", "dish_name": "Mutter Paneer", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r40", "dish_name": "Paneer Bhurji", "cuisine": "Punjabi", "meal_type": ["Breakfast", "Lunch", "Dinner"]},
+            {"id": "r41", "dish_name": "Shahi Paneer", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r42", "dish_name": "Dal Makhani", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r43", "dish_name": "Chole Bhature", "cuisine": "Punjabi", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r44", "dish_name": "Rajma Chawal", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r45", "dish_name": "Amritsari Chole", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r46", "dish_name": "Aloo Paratha", "cuisine": "Punjabi", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r47", "dish_name": "Gobi Paratha", "cuisine": "Punjabi", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r48", "dish_name": "Paneer Paratha", "cuisine": "Punjabi", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r49", "dish_name": "Mooli Paratha", "cuisine": "Punjabi", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r50", "dish_name": "Sarson Ka Saag", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r51", "dish_name": "Makki Di Roti", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r52", "dish_name": "Malai Kofta", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r53", "dish_name": "Baingan Bharta", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r54", "dish_name": "Aloo Gobi Mutter", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r55", "dish_name": "Bhindi Masala", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r56", "dish_name": "Jeera Aloo", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r57", "dish_name": "Dum Aloo", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r58", "dish_name": "Navratan Korma", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r59", "dish_name": "Methi Chaman", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r60", "dish_name": "Veg Jalfrezi", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r61", "dish_name": "Dal Tadka", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r62", "dish_name": "Dal Fry", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r63", "dish_name": "Kadi Pakoda", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r64", "dish_name": "Pulao (Veg)", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r65", "dish_name": "Mutter Pulao", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r66", "dish_name": "Amritsari Kulcha", "cuisine": "Punjabi", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r67", "dish_name": "Laccha Paratha", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r68", "dish_name": "Bhatura", "cuisine": "Punjabi", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r69", "dish_name": "Tandoori Roti", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r70", "dish_name": "Missi Roti", "cuisine": "Punjabi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r71", "dish_name": "Thepla (Methi)", "cuisine": "Gujarati", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r72", "dish_name": "Khaman Dhokla", "cuisine": "Gujarati", "meal_type": ["Breakfast"]},
+            {"id": "r73", "dish_name": "Khandvi", "cuisine": "Gujarati", "meal_type": ["Breakfast"]},
+            {"id": "r74", "dish_name": "Undhiyu", "cuisine": "Gujarati", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r75", "dish_name": "Gujarati Dal", "cuisine": "Gujarati", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r76", "dish_name": "Vagharli Khichdi", "cuisine": "Gujarati", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r77", "dish_name": "Sev Tameta Nu Shaak", "cuisine": "Gujarati", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r78", "dish_name": "Batata Nu Shaak", "cuisine": "Gujarati", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r79", "dish_name": "Fafda", "cuisine": "Gujarati", "meal_type": ["Breakfast"]},
+            {"id": "r80", "dish_name": "Handvo", "cuisine": "Gujarati", "meal_type": ["Breakfast", "Dinner"]},
+            {"id": "r81", "dish_name": "Muthiya", "cuisine": "Gujarati", "meal_type": ["Breakfast"]},
+            {"id": "r82", "dish_name": "Patra", "cuisine": "Gujarati", "meal_type": ["Breakfast"]},
+            {"id": "r83", "dish_name": "Gathiya", "cuisine": "Gujarati", "meal_type": ["Breakfast"]},
+            {"id": "r84", "dish_name": "Bajra Rotla", "cuisine": "Gujarati", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r85", "dish_name": "Kadi (Gujarati)", "cuisine": "Gujarati", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r86", "dish_name": "Puran Poli", "cuisine": "Maharashtrian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r87", "dish_name": "Misal Pav", "cuisine": "Maharashtrian", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r88", "dish_name": "Vada Pav", "cuisine": "Maharashtrian", "meal_type": ["Breakfast"]},
+            {"id": "r89", "dish_name": "Kanda Poha", "cuisine": "Maharashtrian", "meal_type": ["Breakfast"]},
+            {"id": "r90", "dish_name": "Sabudana Khichdi", "cuisine": "Maharashtrian", "meal_type": ["Breakfast"]},
+            {"id": "r91", "dish_name": "Thalipeeth", "cuisine": "Maharashtrian", "meal_type": ["Breakfast"]},
+            {"id": "r92", "dish_name": "Pitla Bhakri", "cuisine": "Maharashtrian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r93", "dish_name": "Bharli Vangi", "cuisine": "Maharashtrian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r94", "dish_name": "Kothimbir Vadi", "cuisine": "Maharashtrian", "meal_type": ["Breakfast"]},
+            {"id": "r95", "dish_name": "Amti Dal", "cuisine": "Maharashtrian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r96", "dish_name": "Pav Bhaji", "cuisine": "Maharashtrian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r97", "dish_name": "Modak", "cuisine": "Maharashtrian", "meal_type": ["Breakfast", "Dinner"]},
+            {"id": "r98", "dish_name": "Dal Baati Churma", "cuisine": "Rajasthani", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r99", "dish_name": "Gatte Ki Sabzi", "cuisine": "Rajasthani", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r100", "dish_name": "Ker Sangri", "cuisine": "Rajasthani", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r101", "dish_name": "Luchi Alur Dom", "cuisine": "Bengali", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r102", "dish_name": "Cholar Dal", "cuisine": "Bengali", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r103", "dish_name": "Shukto", "cuisine": "Bengali", "meal_type": ["Lunch"]},
+            {"id": "r104", "dish_name": "Sai Bhaji", "cuisine": "Sindhi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r105", "dish_name": "Sindhi Kadi", "cuisine": "Sindhi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r106", "dish_name": "Koki", "cuisine": "Sindhi", "meal_type": ["Breakfast"]},
+            {"id": "r107", "dish_name": "Dal Pakwan", "cuisine": "Sindhi", "meal_type": ["Breakfast"]},
+            {"id": "r108", "dish_name": "Dum Aloo Kashmiri", "cuisine": "Kashmiri", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r109", "dish_name": "Kashmiri Pulao", "cuisine": "Kashmiri", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r110", "dish_name": "Veg Xacuti", "cuisine": "Goan", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r111", "dish_name": "Sev Khamani", "cuisine": "Gujarati", "meal_type": ["Breakfast"]},
+            {"id": "r112", "dish_name": "Ganthiya Nu Shaak", "cuisine": "Gujarati", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r113", "dish_name": "Turiya Patra Shaak", "cuisine": "Gujarati", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r114", "dish_name": "Bhindanu Shaak", "cuisine": "Gujarati", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r115", "dish_name": "Rasawala Aloo Puri", "cuisine": "Gujarati", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r116", "dish_name": "Osaman Dal", "cuisine": "Gujarati", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r117", "dish_name": "Vagharelo Bajra Rotlo", "cuisine": "Gujarati", "meal_type": ["Dinner"]},
+            {"id": "r118", "dish_name": "Dal Dhokli", "cuisine": "Gujarati", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r119", "dish_name": "Kela Nu Shaak", "cuisine": "Gujarati", "meal_type": ["Lunch"]},
+            {"id": "r120", "dish_name": "Sukhi Bhaji", "cuisine": "Gujarati", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r121", "dish_name": "Lilva Kachori", "cuisine": "Gujarati", "meal_type": ["Breakfast"]},
+            {"id": "r122", "dish_name": "Gujarati Kadhi", "cuisine": "Gujarati", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r123", "dish_name": "Methi Na Gota", "cuisine": "Gujarati", "meal_type": ["Breakfast"]},
+            {"id": "r124", "dish_name": "Kaju Karela Shaak", "cuisine": "Gujarati", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r125", "dish_name": "Papdi No Lot", "cuisine": "Gujarati", "meal_type": ["Breakfast"]},
+            {"id": "r126", "dish_name": "Chana Masala", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r127", "dish_name": "Aloo Jeera", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r128", "dish_name": "Baingan Bharta Classic", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r129", "dish_name": "Bhindi Do Pyaza", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r130", "dish_name": "Mushroom Mutter", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r131", "dish_name": "Veg Kolhapuri", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r132", "dish_name": "Malai Do Pyaza", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r133", "dish_name": "Kadhai Veg", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r134", "dish_name": "Methi Matar Malai", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r135", "dish_name": "Veg Makhanwala", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r136", "dish_name": "Aloo Matar", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r137", "dish_name": "Gobi Manchurian", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r138", "dish_name": "Paneer Tikka Masala", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r139", "dish_name": "Palak Corn", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r140", "dish_name": "Mix Veg Curry", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r141", "dish_name": "Sindhi Koki", "cuisine": "Sindhi", "meal_type": ["Breakfast"]},
+            {"id": "r142", "dish_name": "Sindhi Curry", "cuisine": "Sindhi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r143", "dish_name": "Aloo Tuk", "cuisine": "Sindhi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r144", "dish_name": "Seyun Patata", "cuisine": "Sindhi", "meal_type": ["Breakfast"]},
+            {"id": "r145", "dish_name": "Bheeh Ji Tikki", "cuisine": "Sindhi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r146", "dish_name": "Satpura Paratha", "cuisine": "Sindhi", "meal_type": ["Breakfast"]},
+            {"id": "r147", "dish_name": "Dal Pakwan Special", "cuisine": "Sindhi", "meal_type": ["Breakfast"]},
+            {"id": "r148", "dish_name": "Teevan", "cuisine": "Sindhi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r149", "dish_name": "Bhugal Bhindi", "cuisine": "Sindhi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r150", "dish_name": "Sai Bhaji Mix", "cuisine": "Sindhi", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r151", "dish_name": "Chana Dal Boroli", "cuisine": "Bengali", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r152", "dish_name": "Alur Dom", "cuisine": "Bengali", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r153", "dish_name": "Dhokar Dalna", "cuisine": "Bengali", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r154", "dish_name": "Potol Er Dorma", "cuisine": "Bengali", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r155", "dish_name": "Chhanar Dalna", "cuisine": "Bengali", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r156", "dish_name": "Echorer Dalna", "cuisine": "Bengali", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r157", "dish_name": "Moong Dal Khichuri", "cuisine": "Bengali", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r158", "dish_name": "Begun Bhaja", "cuisine": "Bengali", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r159", "dish_name": "Aloo Posto", "cuisine": "Bengali", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r160", "dish_name": "Labra Mix Veg", "cuisine": "Bengali", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r161", "dish_name": "Gatte Ka Pulao", "cuisine": "Rajasthani", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r162", "dish_name": "Papad Ki Sabzi", "cuisine": "Rajasthani", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r163", "dish_name": "Mangodi Ki Sabzi", "cuisine": "Rajasthani", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r164", "dish_name": "Pithi Puri", "cuisine": "Rajasthani", "meal_type": ["Breakfast"]},
+            {"id": "r165", "dish_name": "Mirchi Bada", "cuisine": "Rajasthani", "meal_type": ["Breakfast"]},
+            {"id": "r166", "dish_name": "Kadhi Rajasthani", "cuisine": "Rajasthani", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r167", "dish_name": "Panchmel Dal", "cuisine": "Rajasthani", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r168", "dish_name": "Besan Chilla", "cuisine": "Rajasthani", "meal_type": ["Breakfast"]},
+            {"id": "r169", "dish_name": "Bajra Khichdi", "cuisine": "Rajasthani", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r170", "dish_name": "Chana Dal Paratha", "cuisine": "Rajasthani", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r171", "dish_name": "Kashmiri Dum Aloo", "cuisine": "Kashmiri", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r172", "dish_name": "Nadir Yakhni", "cuisine": "Kashmiri", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r173", "dish_name": "Rajma Gogji", "cuisine": "Kashmiri", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r174", "dish_name": "Kashmiri Baingan", "cuisine": "Kashmiri", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r175", "dish_name": "Chaman Qaliya", "cuisine": "Kashmiri", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r176", "dish_name": "Haak Saag", "cuisine": "Kashmiri", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r177", "dish_name": "Veg Caldin", "cuisine": "Goan", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r178", "dish_name": "Goan Khatkhate", "cuisine": "Goan", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r179", "dish_name": "Alsande Tondak", "cuisine": "Goan", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r180", "dish_name": "Mushroom Tonak", "cuisine": "Goan", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r181", "dish_name": "Kothu Parotta Veg", "cuisine": "South Indian", "meal_type": ["Dinner"]},
+            {"id": "r182", "dish_name": "Puttu Kadala Curry", "cuisine": "South Indian", "meal_type": ["Breakfast"]},
+            {"id": "r183", "dish_name": "Idli Podi Fry", "cuisine": "South Indian", "meal_type": ["Breakfast"]},
+            {"id": "r184", "dish_name": "Malabar Parotta Korma", "cuisine": "South Indian", "meal_type": ["Dinner"]},
+            {"id": "r185", "dish_name": "Veg Soya Fried Rice", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r186", "dish_name": "Paneer Cheese Quesadilla", "cuisine": "North Indian", "meal_type": ["Breakfast", "Dinner"]},
+            {"id": "r187", "dish_name": "Spicy Paneer Tikka", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r188", "dish_name": "Masala Oats Poha", "cuisine": "North Indian", "meal_type": ["Breakfast"]},
+            {"id": "r189", "dish_name": "Soya Chunk Curry", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r190", "dish_name": "Stuffed Aloo Paratha", "cuisine": "North Indian", "meal_type": ["Breakfast", "Lunch"]},
+            {"id": "r191", "dish_name": "Paneer Lababdar", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r192", "dish_name": "Methi Mutter Malai", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r193", "dish_name": "Kadhai Chole", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r194", "dish_name": "Veg Pulao Shahi", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r195", "dish_name": "Paneer Do Pyaza", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r196", "dish_name": "Palak Corn Mushroom", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r197", "dish_name": "Jeera Aloo Fry", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r198", "dish_name": "Malai Kofta Creamy", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r199", "dish_name": "Aloo Baingan Masala", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r200", "dish_name": "Mutter Paneer HomeStyle", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r201", "dish_name": "Dal Tadka Dhaba", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r202", "dish_name": "Dal Fry Punjabi", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r203", "dish_name": "Kadi Pakoda HomeStyle", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r204", "dish_name": "Mix Veg Khichdi", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r205", "dish_name": "Paneer Pasanda", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r206", "dish_name": "Veg Makhanwala", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r207", "dish_name": "Aloo Shimlamirch Shaak", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r208", "dish_name": "Paneer Makhani", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r209", "dish_name": "Matar Pulao Shahi", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r210", "dish_name": "Chana Masala Amritsari", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r211", "dish_name": "Gobi Matar Masala", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r212", "dish_name": "Paneer Tikka Gravy", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r213", "dish_name": "Mushroom Masala", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r214", "dish_name": "Dal Makhani Shahi", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r215", "dish_name": "Chole Masala", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r216", "dish_name": "Aloo Gobi Fry", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r217", "dish_name": "Bhindi Masala Sukhi", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r218", "dish_name": "Rajma Masala Shahi", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r219", "dish_name": "Shahi Paneer Creamy", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r220", "dish_name": "Palak Paneer Classic", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r221", "dish_name": "Kadai Paneer Spicy", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r222", "dish_name": "Paneer Butter Masala Shahi", "cuisine": "North Indian", "meal_type": ["Lunch", "Dinner"]},
+            {"id": "r223", "dish_name": "Radhaballabhi Kachori Special", "cuisine": "Bengali", "meal_type": ["Breakfast"]},
+            {"id": "r224", "dish_name": "Cholar Dal Puri Combo", "cuisine": "Bengali", "meal_type": ["Breakfast"]},
+            {"id": "r225", "dish_name": "Koraishutir Kochuri Festive", "cuisine": "Bengali", "meal_type": ["Breakfast"]},
+            {"id": "r226", "dish_name": "Fafda Jalebi Dussehra", "cuisine": "Gujarati", "meal_type": ["Breakfast"]},
+            {"id": "r227", "dish_name": "Amritsari Kulcha Chole Combo", "cuisine": "Punjabi", "meal_type": ["Breakfast", "Lunch"]}
+        ];
+
+        const chefs = [
+            { id: "rb", name: "Ranveer Brar" },
+            { id: "kk", name: "Kunal Kapur" },
+            { id: "vk", name: "Vikas Khanna" },
+            { id: "sk", name: "Sanjeev Kapoor" }
+        ];
+
+        let filteredDeck = [];
+        let currentIndex = 0;
+        
+        let currentCardNode = null;
+        let isUserDragging = false;
+        let pointerStartX = 0;
+        let deltaX = 0;
+        const SWIPE_CONFIRMATION_PX = 80;
+
+        const container = document.getElementById('cardContainer');
+        const modal = document.getElementById('matchModal');
+
+        window.addEventListener('load', () => {
+            initializeInteractiveFilters();
+            rebuildEngineDeck();
+            bindInterfaceTriggers();
+        });
+
+        function initializeInteractiveFilters() {
+            document.querySelectorAll('.filter-pill').forEach(pill => {
+                pill.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    pill.classList.toggle('active');
+                    renderPillStateClasses(pill);
+                    rebuildEngineDeck(); // Processes live multi-row intersection parameters on tap
+                });
+                renderPillStateClasses(pill); // Set starting classes cleanly
+            });
+        }
+
+        function renderPillStateClasses(pill) {
+            const isTopRow = pill.parentElement.getAttribute('data-filter') === 'meal_type';
+            if (pill.classList.contains('active')) {
+                if(isTopRow) {
+                    pill.className = "filter-pill active flex-1 text-center py-2 rounded-xl border border-brand-accent text-xs font-bold bg-orange-50 text-brand-accent shadow-2xs transition-all cursor-pointer";
+                } else {
+                    pill.className = "filter-pill active shrink-0 px-3.5 py-1.5 rounded-xl border border-brand-accent text-xs font-bold bg-orange-50 text-brand-accent shadow-2xs transition-all cursor-pointer";
+                }
+            } else {
+                if(isTopRow) {
+                    pill.className = "filter-pill flex-1 text-center py-2 rounded-xl border border-gray-100 text-xs font-medium bg-gray-50/60 text-brand-muted hover:bg-gray-100 transition-all cursor-pointer";
+                } else {
+                    pill.className = "filter-pill shrink-0 px-3.5 py-1.5 rounded-xl border border-gray-100 text-xs font-medium bg-gray-50/60 text-brand-muted hover:bg-gray-100 transition-all cursor-pointer";
+                }
+            }
+        }
+
+        // HARDENED ROW INDEPENDENT INTERSECTION SEARCH ENGINE
+        function rebuildEngineDeck() {
+            let compiledFilters = { meal_type: [], cuisine: [] };
+            
+            document.querySelectorAll('.filter-group').forEach(group => {
+                const category = group.getAttribute('data-filter');
+                group.querySelectorAll('.filter-pill.active').forEach(pill => {
+                    compiledFilters[category].push(pill.getAttribute('data-value'));
+                });
+            });
+
+            filteredDeck = recipeDatabase.filter(recipe => {
+                // If a row has NO pills selected, it falls back to empty array logic meaning ignore filter and let all pass
+                const matchMeal = compiledFilters.meal_type.length === 0 || recipe.meal_type.some(type => compiledFilters.meal_type.includes(type));
+                const matchCuisine = compiledFilters.cuisine.length === 0 || compiledFilters.cuisine.includes(recipe.cuisine);
+                
+                return matchMeal && matchCuisine;
+            });
+
+            // True randomization logic provides surprise variations on shuffle
+            filteredDeck.sort(() => Math.random() - 0.5);
+            currentIndex = filteredDeck.length - 1;
+            mountDeckCard();
+        }
+
+        function mountDeckCard() {
+            container.innerHTML = '';
+            if (currentIndex < 0 || filteredDeck.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center p-4 bg-white border border-gray-100 rounded-3xl max-w-xs shadow-2xs mx-auto z-50">
+                        <span class="text-xl block mb-1">🍽️</span>
+                        <h4 class="font-bold text-xs uppercase text-brand-text mb-0.5 tracking-wider">No Matches Found!</h4>
+                        <p class="text-[10px] text-brand-muted leading-relaxed">Adjust or toggle the filters at the top or bottom to refresh your search deck context.</p>
+                    </div>
+                `;
+                currentCardNode = null;
+                return;
+            }
+
+            const recipe = filteredDeck[currentIndex];
+            
+            const cardHTML = `
+                <div id="activeCard" class="swipe-card w-[92vw]">
+                    <div class="flex justify-between items-center border-b border-gray-50 pb-2.5">
+                        <span class="text-[10px] font-black tracking-widest text-brand-accent uppercase bg-orange-50 px-2.5 py-0.5 rounded-md">${recipe.cuisine}</span>
+                    </div>
+                    <div class="my-auto py-1">
+                        <h3 class="font-black text-neutral-900 text-2xl sm:text-3xl tracking-tight leading-tight break-words">${recipe.dish_name}</h3>
+                    </div>
+                    <div class="flex justify-between items-center border-t border-gray-50 pt-2.5 text-[9px] text-brand-muted font-bold uppercase tracking-wider">
+                        <span>Category Mapping</span>
+                        <span class="text-brand-accent font-extrabold">${recipe.meal_type.join(' / ')}</span>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = cardHTML;
+            currentCardNode = document.getElementById('activeCard');
+            wireGestureSystems();
+        }
+
+        function wireGestureSystems() {
+            if (!currentCardNode) return;
+
+            const onStart = (clientX) => {
+                isUserDragging = true;
+                pointerStartX = clientX;
+                currentCardNode.style.transition = 'none';
+            };
+
+            const onMove = (clientX) => {
+                if (!isUserDragging) return;
+                deltaX = clientX - pointerStartX;
+                const rotation = deltaX / 18;
+                currentCardNode.style.transform = `translateX(${deltaX}px) rotate(${rotation}deg)`;
+            };
+
+            const onEnd = () => {
+                if (!isUserDragging) return;
+                isUserDragging = false;
+                currentCardNode.style.transition = 'transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.2s ease';
+
+                if (deltaX > SWIPE_CONFIRMATION_PX) {
+                    commitSwipeAction('right');
+                } else if (deltaX < -SWIPE_CONFIRMATION_PX) {
+                    commitSwipeAction('left');
+                } else {
+                    currentCardNode.style.transform = 'translateX(0px) rotate(0deg)';
+                }
+                deltaX = 0;
+            };
+
+            currentCardNode.addEventListener('touchstart', e => onStart(e.touches[0].clientX), { passive: true });
+            document.addEventListener('touchmove', e => { if(isUserDragging) onMove(e.touches[0].clientX); }, { passive: true });
+            document.addEventListener('touchend', onEnd);
+
+            currentCardNode.addEventListener('mousedown', e => onStart(e.clientX));
+            document.addEventListener('mousemove', e => { if(isUserDragging) onMove(e.clientX); });
+            document.addEventListener('mouseup', onEnd);
+        }
+
+        function commitSwipeAction(direction) {
+            if (!currentCardNode) return;
+            const targetNode = currentCardNode;
+            currentCardNode = null;
+
+            targetNode.classList.add(direction === 'right' ? 'swipe-right' : 'swipe-left');
+            const targetRecipe = filteredDeck[currentIndex];
+
+            setTimeout(() => {
+                targetNode.remove();
+                currentIndex--;
+
+                if (direction === 'right') {
+                    triggerMatchView(targetRecipe);
+                } else {
+                    mountDeckCard();
+                }
+            }, 220);
+        }
+
+        function triggerMatchView(recipe) {
+            document.getElementById('matchedDishName').innerText = recipe.dish_name;
+            const linksBox = document.getElementById('chefLinks');
+            linksBox.innerHTML = '';
+
+            chefs.forEach(chef => {
+                const queryText = encodeURIComponent(`Chef ${chef.name} ${recipe.dish_name} recipe`);
+                const dynamicSearchUrl = `https://www.youtube.com/results?search_query=${queryText}`;
+
+                const a = document.createElement('a');
+                a.href = dynamicSearchUrl;
+                a.target = "_blank";
+                a.className = "w-full bg-gray-50 hover:bg-gray-100 text-brand-text border border-gray-200/50 p-3 rounded-xl flex items-center justify-between text-xs font-bold transition-all transform active:scale-98 tracking-wide";
+                a.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <svg class="w-5 h-5 text-brand-ytRed fill-current shrink-0" viewBox="0 0 24 24">
+                            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93 .502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-. shadow-2xs-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                        </svg>
+                        <span class="font-bold text-gray-700">Chef ${chef.name}</span>
+                    </div>
+                    <span class="text-[10px] font-bold uppercase text-brand-accent tracking-wider bg-orange-50 px-2 py-0.5 rounded">Search →</span>
+                `;
+                linksBox.appendChild(a);
+            });
+
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.classList.remove('opacity-0'), 20);
+        }
+
+        function shutMatchView() {
+            modal.classList.add('opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                mountDeckCard();
+            }, 300);
+        }
+
+        function bindInterfaceTriggers() {
+            document.getElementById('likeBtn').addEventListener('click', () => commitSwipeAction('right'));
+            document.getElementById('nopeBtn').addEventListener('click', () => commitSwipeAction('left'));
+            document.getElementById('nextArrowBtn').addEventListener('click', () => commitSwipeAction('left'));
+            document.getElementById('closeModal').addEventListener('click', shutMatchView);
+
+            document.getElementById('shareBtn').addEventListener('click', async () => {
+                try {
+                    if (navigator.share) {
+                        await navigator.share({
+                            title: "Aaj Khane mein kya khana hai?",
+                            text: "Decide what to cook today instantly with this app!",
+                            url: window.location.href
+                        });
+                    } else {
+                        await navigator.clipboard.writeText(window.location.href);
+                        alert("App link copied to clipboard!");
+                    }
+                } catch (e) { console.log(e); }
+            });
+        }
+    </script>
+</body>
+</html>
